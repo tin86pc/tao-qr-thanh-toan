@@ -82,11 +82,6 @@ button {
     font-size: 17px;
 }
 
-#btnCalculate {
-    background: #f59e0b;
-    color: white;
-}
-
 #btnDownload {
     background: #16a34a;
     color: white;
@@ -133,83 +128,6 @@ button {
     font-size: 17px;
 }
 
-.calc-note {
-    margin-top: 8px;
-    color: #777;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
-.calc-result {
-    margin-top: 15px;
-    padding: 12px;
-    background: #ecfdf5;
-    border-radius: 8px;
-    color: #15803d;
-    text-align: left;
-    line-height: 1.7;
-}
-
-.calc-total {
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: 1px solid #bbf7d0;
-    font-size: 20px;
-    font-weight: bold;
-    text-align: center;
-}
-
-.tax-option {
-    margin-top: 10px;
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    padding: 10px;
-    background: #f1f5f9;
-    border-radius: 8px;
-    flex-wrap: wrap;
-}
-
-.tax-option label {
-    margin: 0;
-    font-weight: normal;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-}
-
-.tax-option input[type="radio"] {
-    width: auto;
-    margin: 0;
-    cursor: pointer;
-}
-
-.tax-rate-input {
-    display: none;
-    margin-left: 10px;
-    align-items: center;
-    gap: 8px;
-}
-
-.tax-rate-input input {
-    width: 80px;
-    padding: 6px;
-    font-size: 14px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-}
-
-.tax-rate-input.show {
-    display: flex;
-}
-
-.tax-rate-input label {
-    margin: 0;
-    font-weight: normal;
-    font-size: 14px;
-}
-
 .qr-box {
     margin-top: 25px;
     text-align: center;
@@ -224,15 +142,6 @@ button {
 #qrcode img {
     display: block;
     max-width: 100%;
-}
-
-.info {
-    margin-top: 15px;
-    padding: 12px;
-    background: #f5f5f5;
-    border-radius: 8px;
-    line-height: 1.7;
-    text-align: left;
 }
 
 #shareBox {
@@ -260,16 +169,6 @@ button {
     word-break: break-all;
     color: #555;
     line-height: 1.5;
-}
-
-.tax-info {
-    margin-top: 10px;
-    padding: 10px;
-    background: #fef3c7;
-    border-radius: 6px;
-    font-size: 14px;
-    color: #92400e;
-    display: none;
 }
 
 </style>
@@ -328,15 +227,6 @@ button {
 >
 
 
-<label>Tên người nhận</label>
-
-<input
-    type="text"
-    id="name"
-    placeholder="Ví dụ: NGUYEN BA TIN"
->
-
-
 <!-- =====================================================
      TÍNH TIỀN
 ===================================================== -->
@@ -363,65 +253,6 @@ button {
 50000"
 ></textarea>
 
-
-<div class="calc-note">
-
-Có thể nhập:
-
-<br>
-
-<b>400000*5</b>
-→ 400.000 × 5
-
-<br>
-
-<b>300000</b>
-→ 300.000
-
-<br>
-
-Có thể nhập nhiều dòng.
-
-<br>
-
-Dấu chấm hàng nghìn sẽ tự động thêm.
-
-</div>
-
-<!-- Tùy chọn thuế -->
-<div class="tax-option">
-    <label>
-        <input type="radio" name="taxOption" value="none" checked>
-        Không thuế
-    </label>
-    <label>
-        <input type="radio" name="taxOption" value="vat">
-        Có thuế VAT
-    </label>
-    <div class="tax-rate-input" id="taxRateInput">
-        <label>Thuế suất:</label>
-        <input type="text" id="taxRate" value="10" inputmode="decimal">
-        <label>%</label>
-    </div>
-</div>
-
-<div id="taxInfo" class="tax-info">
-    💡 Đã tính thêm thuế VAT
-</div>
-
-<button
-    id="btnCalculate"
-    onclick="calculateMoney()"
->
-    🧮 TÍNH TIỀN
-</button>
-
-
-<div
-    id="calcResult"
-    class="calc-result"
-    style="display:none;"
-></div>
 
 </div>
 
@@ -471,12 +302,6 @@ Dấu chấm hàng nghìn sẽ tự động thêm.
 
 <div id="qrcode"></div>
 
-
-<div
-    id="info"
-    class="info"
-    style="display:none;"
-></div>
 
 <!-- =====================================================
      NÚT TẢI QR & CHIA SẺ
@@ -973,340 +798,34 @@ amountInput.addEventListener(
 
 
 /* =====================================================
-   TÍNH TIỀN
+   TỰ ĐỘNG TÍNH TIỀN
 ===================================================== */
 
 function calculateMoney() {
 
-    const text =
-        priceList.value.trim();
-
-
-    if (!text) {
-
-        alert(
-            "Vui lòng nhập số tiền!"
-        );
-
-        return;
-    }
-
-
-    /*
-        Chỉ tách theo Enter.
-
-        Ví dụ:
-
-        400000*5
-        300000
-        150000*2
-        50000
-    */
-
-    const lines =
-        text
-            .split(/\r?\n/)
-            .map(
-                line => line.trim()
-            )
-            .filter(
-                line => line !== ""
-            );
-
-
     let total = 0;
 
-    const details = [];
+    priceList.value.split("\n").forEach(line => {
 
+        const [priceText, quantityText] = line.split("*");
+        const price = Number(cleanNumber(priceText));
+        const quantity = cleanNumber(quantityText || "");
 
-    /*
-        Duyệt từng dòng.
-    */
+        // Chưa nhập số lượng thì tính là 1
+        total += price * (quantity === "" ? 1 : Number(quantity));
+    });
 
-    for (
-        let i = 0;
-        i < lines.length;
-        i++
-    ) {
-
-        const line =
-            lines[i];
-
-
-        /* ==========================================
-           CÓ DẤU *
-
-           400.000*5
-        ========================================== */
-
-        if (
-            line.includes("*")
-        ) {
-
-            const parts =
-                line.split("*");
-
-
-            if (
-                parts.length !== 2
-            ) {
-
-                alert(
-                    "Dòng " +
-                    (i + 1) +
-                    " không đúng dạng."
-                );
-
-                return;
-            }
-
-
-            const priceText =
-                cleanNumber(
-                    parts[0]
-                );
-
-
-            const quantityText =
-                cleanNumber(
-                    parts[1]
-                );
-
-
-            if (
-                !priceText ||
-                !quantityText
-            ) {
-
-                alert(
-                    "Dòng " +
-                    (i + 1) +
-                    " phải có dạng:\n\n" +
-                    "400000*5"
-                );
-
-                return;
-            }
-
-
-            const price =
-                Number(priceText);
-
-
-            const quantity =
-                Number(quantityText);
-
-
-            if (
-                !Number.isFinite(price) ||
-                !Number.isFinite(quantity)
-            ) {
-
-                alert(
-                    "Dòng " +
-                    (i + 1) +
-                    " không hợp lệ."
-                );
-
-                return;
-            }
-
-
-            const lineTotal =
-                price * quantity;
-
-
-            total +=
-                lineTotal;
-
-
-            details.push(
-
-                formatMoney(price)
-                +
-                " × " +
-                formatMoney(quantity)
-                +
-                " = " +
-                formatMoney(lineTotal)
-                +
-                " đ"
-
-            );
-
-        }
-
-
-        /* ==========================================
-           CHỈ CÓ MỘT SỐ
-
-           300000
-        ========================================== */
-
-        else {
-
-            const numberText =
-                cleanNumber(
-                    line
-                );
-
-
-            if (!numberText) {
-
-                alert(
-                    "Dòng " +
-                    (i + 1) +
-                    " không có số tiền."
-                );
-
-                return;
-            }
-
-
-            const number =
-                Number(numberText);
-
-
-            if (
-                !Number.isFinite(number)
-            ) {
-
-                alert(
-                    "Dòng " +
-                    (i + 1) +
-                    " không hợp lệ."
-                );
-
-                return;
-            }
-
-
-            total +=
-                number;
-
-
-            details.push(
-
-                formatMoney(number)
-                +
-                " = " +
-                formatMoney(number)
-                +
-                " đ"
-
-            );
-        }
-
-    }
-
-
-    /*
-        Làm tròn.
-    */
-
-    total =
-        Math.round(
-            total * 100
-        ) / 100;
-
-
-    // Kiểm tra tùy chọn thuế
-    const taxOption = document.querySelector('input[name="taxOption"]:checked').value;
-    let finalTotal = total;
-    const taxInfo = document.getElementById('taxInfo');
-    let vatAmount = 0;
-    let vatRate = 0;
-    
-    if (taxOption === 'vat') {
-        // Lấy tỷ lệ thuế từ input
-        const taxRateInput = document.getElementById('taxRate');
-        vatRate = parseFloat(taxRateInput.value) || 0;
-        
-        if (vatRate <= 0) {
-            alert('Vui lòng nhập tỷ lệ thuế VAT hợp lệ (ví dụ: 8, 10)');
-            return;
-        }
-        
-        vatAmount = Math.round(total * vatRate / 100);
-        finalTotal = total + vatAmount;
-        
-        taxInfo.style.display = 'block';
-        taxInfo.innerHTML = `💡 Đã tính thêm thuế VAT ${vatRate}%: +${formatMoney(vatAmount)} đ | Tổng: ${formatMoney(finalTotal)} đ`;
-        details.push('---');
-        details.push(`<b>Thuế VAT (${vatRate}%): +${formatMoney(vatAmount)} đ</b>`);
-    } else {
-        taxInfo.style.display = 'none';
-    }
-
-
-    /*
-        Đưa tổng vào ô Số tiền.
-    */
-
-    amountInput.value =
-        formatMoney(finalTotal);
-
-
-    /*
-        Hiển thị kết quả.
-    */
-
-    const resultBox =
-        document.getElementById(
-            "calcResult"
-        );
-
-
-    resultBox.style.display =
-        "block";
-
-
-    let resultHTML = "<b>Chi tiết:</b><br>" +
-        details.join("<br>") +
-        '<div class="calc-total">' +
-        "TỔNG TIỀN: " +
-        formatMoney(finalTotal) +
-        " đ" +
-        "</div>";
-    
-    // Thêm thông tin thuế suất nếu có
-    if (taxOption === 'vat' && vatRate > 0) {
-        resultHTML += `<div style="margin-top:5px;font-size:13px;color:#666;">Thuế suất: ${vatRate}%</div>`;
-    }
-    
-    resultBox.innerHTML = resultHTML;
-
-
-    /*
-        Sau khi tính mới chuẩn hóa
-        toàn bộ nội dung.
-
-        Không ảnh hưởng lúc nhập.
-    */
-
-    priceList.value =
-        formatPriceList(
-            priceList.value
-        );
-
-
-    saveInfo();
-
-    // Tự động tạo QR sau khi tính tiền
-    createQR();
+    amountInput.value = total ? formatMoney(total) : "";
 }
 
 
-/* =====================================================
-   FORMAT TOÀN BỘ TEXTAREA
-===================================================== */
+/* Đợi ngừng gõ 0,5 giây mới tạo lại QR */
 
-function formatPriceList(text) {
+let qrTimer;
 
-    return text
-        .split(/\r?\n/)
-        .map(formatOneLine)
-        .join("\n");
+function scheduleQR() {
+    clearTimeout(qrTimer);
+    qrTimer = setTimeout(createQR, 500);
 }
 
 
@@ -1329,12 +848,6 @@ function saveInfo() {
                 .value
                 .trim(),
 
-        name:
-            document
-                .getElementById("name")
-                .value
-                .trim(),
-
         amount:
             amountInput
                 .value
@@ -1347,10 +860,7 @@ function saveInfo() {
                 .trim(),
 
         priceList:
-            priceList.value,
-
-        taxOption: document.querySelector('input[name="taxOption"]:checked').value,
-        taxRate: document.getElementById('taxRate').value
+            priceList.value
     };
 
 
@@ -1434,17 +944,6 @@ function loadInfo() {
 
 
         if (
-            info.name !== undefined
-        ) {
-
-            document.getElementById(
-                "name"
-            ).value =
-                info.name;
-        }
-
-
-        if (
             info.amount
         ) {
 
@@ -1474,27 +973,6 @@ function loadInfo() {
 
             priceList.value =
                 info.priceList;
-        }
-
-        if (
-            info.taxOption !== undefined
-        ) {
-            document.querySelector(`input[name="taxOption"][value="${info.taxOption}"]`).checked = true;
-        }
-
-        if (
-            info.taxRate !== undefined
-        ) {
-            document.getElementById('taxRate').value = info.taxRate;
-        }
-
-        // Hiển thị ô nhập thuế suất nếu đang chọn có thuế
-        const taxOption = document.querySelector('input[name="taxOption"]:checked').value;
-        const taxRateInput = document.getElementById('taxRateInput');
-        if (taxOption === 'vat') {
-            taxRateInput.classList.add('show');
-        } else {
-            taxRateInput.classList.remove('show');
         }
 
     }
@@ -1539,11 +1017,6 @@ function clearSavedInfo() {
     ).value = "";
 
 
-    document.getElementById(
-        "name"
-    ).value = "";
-
-
     amountInput.value = "";
 
 
@@ -1561,23 +1034,9 @@ function clearSavedInfo() {
 
 
     document.getElementById(
-        "info"
-    ).style.display =
-        "none";
-
-
-    document.getElementById(
         "btnDownload"
     ).style.display =
         "none";
-
-
-    document.getElementById(
-        "calcResult"
-    ).style.display =
-        "none";
-
-    document.getElementById('taxInfo').style.display = 'none';
 
 
     alert(
@@ -1602,14 +1061,7 @@ function createQR() {
         document
             .getElementById("account")
             .value
-            .trim();
-
-
-    const name =
-        document
-            .getElementById("name")
-            .value
-            .trim();
+            .replace(/\s/g, "");
 
 
     /*
@@ -1631,21 +1083,10 @@ function createQR() {
             .trim();
 
 
+    // Thiếu số tài khoản thì ẩn QR
     if (!account) {
-
-        // Ẩn QR nếu chưa có tài khoản
-        document.getElementById('qrcode').innerHTML = '';
-        document.getElementById('info').style.display = 'none';
-        document.getElementById('btnDownload').style.display = 'none';
-        return;
-    }
-
-
-    if (!name) {
-        // Ẩn QR nếu chưa có tên
-        document.getElementById('qrcode').innerHTML = '';
-        document.getElementById('info').style.display = 'none';
-        document.getElementById('btnDownload').style.display = 'none';
+        document.getElementById("qrcode").innerHTML = "";
+        document.getElementById("btnDownload").style.display = "none";
         return;
     }
 
@@ -1682,17 +1123,6 @@ function createQR() {
             "addInfo=" +
             encodeURIComponent(
                 content
-            )
-        );
-    }
-
-
-    if (name) {
-
-        params.push(
-            "accountName=" +
-            encodeURIComponent(
-                name
             )
         );
     }
@@ -1747,81 +1177,25 @@ function createQR() {
         "100%";
 
 
-    img.onload =
-        function() {
+    const btn = document.getElementById("btnDownload");
+    btn.style.display = "none";
 
-            document.getElementById(
-                "btnDownload"
-            ).style.display =
-                "block";
-        };
+    img.onload = function() {
+        if (img.isConnected) btn.style.display = "block";
+    };
 
-
-    img.onerror =
-        function() {
-
-            alert(
-                "Không thể tạo VietQR. " +
-                "Vui lòng kiểm tra lại ngân hàng và số tài khoản."
-            );
-        };
+    img.onerror = function() {
+        if (img.isConnected) {
+            qr.innerHTML =
+                'Không tải được ảnh QR. <a href="' + url +
+                '" target="_blank">Bấm để mở thử link QR</a>';
+        }
+    };
 
 
     qr.appendChild(
         img
     );
-
-
-    /*
-        Hiển thị thông tin.
-    */
-
-    const info =
-        document.getElementById(
-            "info"
-        );
-
-
-    info.style.display =
-        "block";
-
-
-    info.innerHTML =
-
-        "<b>Người nhận:</b> " +
-        escapeHTML(name) +
-
-        "<br>" +
-
-        "<b>Số tài khoản:</b> " +
-        escapeHTML(account) +
-
-        "<br>" +
-
-        "<b>Số tiền:</b> " +
-
-        (
-            amount
-            ?
-            formatMoney(amount) +
-            " VNĐ"
-            :
-            "Không cố định"
-        )
-
-        +
-
-        "<br>" +
-
-        "<b>Nội dung:</b> " +
-
-        (
-            content
-            ?
-            escapeHTML(content)
-            :
-            "Không có"
-        );
 
 
     saveInfo();
@@ -1939,95 +1313,32 @@ function closeShareQR() {
 
 
 /* =====================================================
-   ESCAPE HTML
-===================================================== */
-
-function escapeHTML(text) {
-
-    return String(text)
-
-        .replace(
-            /&/g,
-            "&amp;"
-        )
-
-        .replace(
-            /</g,
-            "&lt;"
-        )
-
-        .replace(
-            />/g,
-            "&gt;"
-        )
-
-        .replace(
-            /"/g,
-            "&quot;"
-        )
-
-        .replace(
-            /'/g,
-            "&#039;"
-        );
-}
-
-
-/* =====================================================
    KHỞI ĐỘNG
 ===================================================== */
 
-window.addEventListener(
-    "DOMContentLoaded",
-    function() {
+window.addEventListener("DOMContentLoaded", function() {
 
-        loadInfo();
+    loadInfo();
 
-        // Xử lý hiển thị ô nhập thuế suất
-        document.querySelectorAll('input[name="taxOption"]').forEach(radio => {
-            radio.addEventListener('change', function() {
-                const taxRateInput = document.getElementById('taxRateInput');
-                if (this.value === 'vat') {
-                    taxRateInput.classList.add('show');
-                } else {
-                    taxRateInput.classList.remove('show');
-                }
-                saveInfo();
-            });
-        });
+    if (priceList.value.trim()) calculateMoney();
 
-        // Lưu khi thay đổi thuế suất
-        document.getElementById('taxRate').addEventListener('input', function() {
+    // Gõ đơn giá là tự tính tiền
+    priceList.addEventListener("input", function() {
+        calculateMoney();
+        saveInfo();
+        scheduleQR();
+    });
+
+    // Đổi thông tin là tự cập nhật QR
+    ["bank", "account", "amount", "content"].forEach(id => {
+        document.getElementById(id).addEventListener("input", function() {
             saveInfo();
+            scheduleQR();
         });
+    });
 
-        // Thêm sự kiện cho các trường khác để tự động tạo QR khi thay đổi
-        ['bank', 'account', 'name', 'content'].forEach(id => {
-            const element = document.getElementById(id);
-            if (element) {
-                element.addEventListener('change', function() {
-                    // Chỉ tạo QR nếu có số tiền
-                    if (amountInput.value.trim()) {
-                        createQR();
-                    }
-                });
-                element.addEventListener('input', function() {
-                    saveInfo();
-                    // Tạo QR khi có đủ thông tin và số tiền
-                    if (amountInput.value.trim() && document.getElementById('account').value.trim() && document.getElementById('name').value.trim()) {
-                        createQR();
-                    }
-                });
-            }
-        });
-
-        // Tạo QR ban đầu nếu có đủ thông tin
-        if (amountInput.value.trim() && document.getElementById('account').value.trim() && document.getElementById('name').value.trim()) {
-            createQR();
-        }
-
-    }
-);
+    createQR();
+});
 
 </script>
 
